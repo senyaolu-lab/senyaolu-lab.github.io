@@ -18,32 +18,16 @@
     "商业海报与主视觉"
   ],
   [
-    "ad.html",
-    "心力价签"
+    "personal.html",
+    "个人短片集"
   ],
   [
-    "prism.html",
-    "AI 点亮创意棱镜"
+    "sound-between/",
+    "声隙 Sound Between"
   ],
   [
-    "skip-launch/",
-    "跳格 SKIP"
-  ],
-  [
-    "worry.html",
-    "烦恼收容所"
-  ],
-  [
-    "shanhai.html",
-    "山海志"
-  ],
-  [
-    "motion.html",
-    "山海志 · 动态演绎"
-  ],
-  [
-    "bkb.html",
-    "Black King Bar"
+    "subtext.html",
+    "话里有话"
   ],
   [
     "deadlock/#city",
@@ -54,28 +38,12 @@
     "静默海拔"
   ],
   [
+    "prism.html",
+    "AI 点亮创意棱镜"
+  ],
+  [
     "ui-design.html",
     "灵屿、观星与 Nebula"
-  ],
-  [
-    "subtext.html",
-    "话里有话"
-  ],
-  [
-    "chisuanbian.html",
-    "吃随便"
-  ],
-  [
-    "sound-between/",
-    "声隙 Sound Between"
-  ],
-  [
-    "personal.html",
-    "个人短片集"
-  ],
-  [
-    "music.html",
-    "人声与配乐"
   ]
 ];
   const index = projects.findIndex(([path]) => path === location.pathname.split('/').pop());
