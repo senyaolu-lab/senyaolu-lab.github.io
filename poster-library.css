@@ -130,3 +130,82 @@
 @media(max-width:900px){.pl-collection-images{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-category-section__head{display:block}.pl-category-section__head>p{margin-top:10px}.pl-series-images{gap:18px}}
 @media(max-width:600px){.pl-category-section{margin-bottom:48px}.pl-category-section__head{padding-top:18px;margin-bottom:24px}.pl-category-section__head h3{font-size:19px}.pl-work-group{margin-bottom:30px;padding-bottom:25px}.pl-work-group__head{margin-bottom:16px}.pl-work-group__head h4{font-size:15px}.pl-work-group__head p{font-size:10px}.pl-series-images{display:block}.pl-series-images>.pl-card,.pl-work-group--series[data-visible="1"] .pl-series-images>.pl-card{width:100%;max-width:100%;margin-bottom:25px}.pl-series-images>.pl-card:last-child{margin-bottom:0}.pl-collection-images{grid-template-columns:1fr;gap:25px}.pl-viewer__foot{flex-wrap:wrap}.pl-viewer__foot #pl-position{max-width:60%;font-size:9px}}
 @media print{.pl-category-section__head{margin-bottom:5mm}.pl-work-group{break-inside:avoid;margin-bottom:8mm}.pl-series-images{display:flex;gap:4mm}.pl-collection-images{grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm}}
+
+/* Poster archive and campaign notes */
+.poster-library-page .pl-page-head.head{padding-bottom:23px!important}
+.pl-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.jump{display:flex;align-items:center;flex-wrap:wrap;column-gap:24px;row-gap:6px;margin:0 0 24px;padding-bottom:17px;border-bottom:1px solid var(--c-line)}
+.jump a{font-size:13px;line-height:2;color:#c4cabc;text-decoration:none}
+.jump a:hover,.jump a:first-child{color:#c5f879}
+#zhuqu,.poster-library-page #kv-tests{scroll-margin-top:0}
+#zhuqu .pl-category-section__head{margin-bottom:22px}
+#zhuqu .pl-category-section__head h3{font-size:clamp(20px,2.1vw,32px);letter-spacing:-.025em;font-weight:600}
+#zhuqu .pl-category-section__head>p{color:#b0b9a6;font-size:12px}
+#zhuqu .pl-work-group__head h4{font-size:18px;font-weight:600}
+#zhuqu .pl-work-group__head p{font-size:13px;line-height:1.8;color:#b0b9a6}
+#zhuqu .pl-work-group__head span{font-size:12px}
+#zhuqu .pl-image__open{overflow:hidden;border-radius:5px}
+#zhuqu .pl-image img{border:0}
+#zhuqu .pl-image figcaption{font-size:12px}
+#zhuqu .pl-image strong{font-size:15px;font-weight:600}
+#zhuqu .pl-image figcaption div>span{font-size:13px;color:#b0b9a6;line-height:1.8}
+#zhuqu .pl-series-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 2vw}
+.poster-library-page.is-filtering :is(#kv-tests>.pl-legacy,#kv-tests>.pl-divider,#kv-tests>.grid,#kv-tests>.kv-series,main>.cat:not(#kv-tests)){display:none}
+.case-page .back-filters{position:fixed;right:22px;bottom:24px;z-index:15;font-size:13px;color:#e9f5dc;border-radius:40px;border:1px solid #627451;padding:11px 18px;background:#131a11ec;text-decoration:none;box-shadow:0 6px 20px #0002}
+.pl-field input[type=search]{min-width:0}
+@media(max-width:760px){
+ .poster-library-page .pl-page-head.head{flex-direction:column;gap:8px;padding:93px var(--pad-x) 18px!important}
+ .poster-library-page .pl-page-head .head__title{font-size:25px!important}
+ .poster-library-page .pl-page-head .head__sub{font-size:11px!important}
+ .jump{column-gap:16px;row-gap:4px;margin-bottom:17px;padding-bottom:14px}
+ .jump a{font-size:12px}
+ .pl-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .pl-categories button{justify-content:center;min-height:40px;padding:6px 2px;font-size:12px}
+ .pl-filters__second{flex-wrap:wrap}
+ .pl-filters__selects{gap:10px}
+ .pl-filters{margin-bottom:17px}
+ .pl-count{text-align:right;margin-left:auto;font-size:11px}
+ #zhuqu .pl-category-section__head{margin-bottom:16px;padding-top:18px}
+ #zhuqu .pl-category-section__head>p{margin-top:6px;font-size:11px}
+ #zhuqu .pl-work-group__head h4{font-size:16px}
+ #zhuqu .pl-work-group__head p{font-size:12px}
+ #zhuqu .pl-series-images{grid-template-columns:1fr;gap:26px}
+ #zhuqu .pl-series-images .pl-card{width:100%;max-width:460px;margin:0 auto}
+ .case-page .back-filters{right:12px;bottom:16px;font-size:11px;padding:10px 14px}
+}
+@media print{.back-filters,.jump{display:none!important}}
+
+.pl-filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-bottom:22px}
+.pl-categories{margin:0}
+.pl-categories button{border-radius:5px;align-items:center;padding:8px 13px;gap:6px;font-size:13px}
+.pl-extra{display:flex;gap:18px;align-items:center;margin-left:auto}
+#pl-toggle,#clear-options{background:none;font:13px var(--font-sans);color:#d9e5cc;border:0;cursor:pointer;min-height:40px;padding:0}
+#pl-toggle span{color:#c5f879}
+#pl-options{width:100%;padding:12px 0}
+#pl-toggle:hover,#clear-options:hover{color:#c5f879}
+.pl-viewer__stage img{touch-action:pan-y pinch-zoom}
+@media(min-width:761px) and (max-width:1180px){
+ .pl-filters{gap:12px}.pl-categories{gap:6px}.pl-categories button{font-size:12px;padding:7px 10px}
+ .pl-count{display:none}
+}
+@media(max-width:760px){
+ .pl-categories{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:6px}
+ .pl-categories button{font-size:12px;min-height:36px;padding:6px 0;gap:3px}
+ .pl-extra{width:100%;justify-content:space-between;margin:0}
+ .pl-filters{gap:3px;margin-bottom:8px}
+ #pl-toggle,#clear-options{font-size:12px}
+ #pl-options{padding:4px 0 12px}
+ .pl-field input[type=search],.pl-field select{font-size:16px}
+ .pl-field>span{display:none}
+ #zhuqu .pl-series-images{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #zhuqu [data-visible="1"] .pl-series-images{grid-template-columns:1fr}
+ #zhuqu [data-visible="2"] .pl-series-images{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #zhuqu .pl-image figcaption{padding-top:8px}
+ #zhuqu .pl-image figcaption strong{font-size:12px;line-height:1.6}
+ #zhuqu .pl-image figcaption a{display:none}
+ #zhuqu .pl-image figcaption div>span{font-size:11px;line-height:1.65}
+ #zhuqu .pl-work-group{margin-bottom:22px;padding-bottom:22px}
+ #zhuqu .pl-work-group__head{margin-bottom:12px}
+ .pl-viewer__foot #pl-position{max-width:42%}
+}
+@media(max-width:399px){.pl-categories button span{display:none}.pl-categories button{font-size:11px}.pl-viewer__foot #pl-position{max-width:38%}}

@@ -17,6 +17,14 @@
   let category = 'all';
   let ratio = 'all';
 
+  const toggle = document.getElementById('pl-toggle');
+  const options = document.getElementById('pl-options');
+  toggle.addEventListener('click', () => {
+    options.hidden = !options.hidden;
+    toggle.setAttribute('aria-expanded',String(!options.hidden));
+    toggle.querySelector('span').textContent = options.hidden ? '＋' : '−';
+  });
+  document.getElementById('clear-options').addEventListener('click', () => document.getElementById('pl-reset').click());
   function filterImages() {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
     let visible = 0;
@@ -41,6 +49,7 @@
     sections.forEach(section=>{section.hidden=![...section.querySelectorAll('[data-work-group]')].some(group=>!group.hidden);});
     count.textContent = visibleGroups+' 组 · '+visible+' / '+cards.length+' 张';
     empty.hidden = visible !== 0;
+    document.body.classList.toggle('is-filtering',category !== 'all' || ratio !== 'all' || terms.length > 0 || style.value !== 'all' || topic.value !== 'all');
   }
   categoryButtons.forEach(button => button.addEventListener('click', () => {
     category = button.dataset.categoryFilter;
@@ -70,6 +79,17 @@
   }
   filterImages();
 
+  const back = document.querySelector('.back-filters');
+  if (back) {
+    function checkScroll(){ back.hidden = scrollY < 680; }
+    window.addEventListener('scroll',checkScroll,{passive:true});
+    checkScroll();
+  }
+  document.querySelectorAll('.jump a:not([href="#kv-tests"])').forEach(link => {
+    link.addEventListener('click', () => {
+      if (document.body.classList.contains('is-filtering')) document.getElementById('pl-reset').click();
+    });
+  });
   const dialog = document.getElementById('pl-viewer');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const image = document.getElementById('pl-viewer-image');
@@ -106,6 +126,18 @@
   document.getElementById('pl-close').addEventListener('click', () => dialog.close());
   document.getElementById('pl-previous').addEventListener('click', () => display(current-1));
   document.getElementById('pl-next').addEventListener('click', () => display(current+1));
+  let swipe = null;
+  image.addEventListener('touchstart', e => {
+    swipe = e.touches.length === 1 ? e.touches[0] : null;
+  },{passive:true});
+  image.addEventListener('touchend', e => {
+    if (!swipe || window.visualViewport?.scale > 1) return;
+    const delta = e.changedTouches[0].clientX - swipe.clientX;
+    if (Math.abs(delta) > 50 && Math.abs(delta) > Math.abs(e.changedTouches[0].clientY - swipe.clientY) * 1.65) {
+      display(current + (delta < 0 ? 1 : -1));
+    }
+    swipe = null;
+  },{passive:true});
   dialog.addEventListener('keydown', event => {
     if(event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); display(current+(event.key === 'ArrowRight'?1:-1)); }
   });

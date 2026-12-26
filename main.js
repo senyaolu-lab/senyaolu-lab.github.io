@@ -1,117 +1,114 @@
 'use strict';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-// Navigation is deliberately native: anchors remain usable without JavaScript.
-const menu = $('.menu-toggle');
-const mobileNav = $('#mobile-nav');
-const closeMenu = () => { menu.setAttribute('aria-expanded', 'false'); mobileNav.hidden = true; };
-menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', String(open)); mobileNav.hidden = !open; });
-$$('a', mobileNav).forEach(a => a.addEventListener('click', closeMenu));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') {closeMenu();} });
-matchMedia('(min-width: 761px)').addEventListener('change', e => {if (e.matches) closeMenu();});
-
-const cards = $$('.project-card');
-const more = $('#show-more');
-let category = 'all', expanded = false;
-function updateProjects() {
-  let shown = 0;
-  cards.forEach(card => {
-    const match = category === 'all' || card.dataset.category.split(' ').includes(category);
-    const visible = match && (category !== 'all' || expanded || shown < 6);
-    card.hidden = !visible;
-    if (visible) shown++;
+(() => {
+  const one = s => document.querySelector(s);
+  const all = s => Array.from(document.querySelectorAll(s));
+  const menu = one('.menu'), nav = one('#nav');
+  function toggleMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? '收起菜单' : '展开菜单');
+    nav.toggleAttribute('data-open', open);
+  }
+  menu.addEventListener('click', () => toggleMenu(!nav.hasAttribute('data-open')));
+  document.addEventListener('click', e => {if (!menu.contains(e.target)) toggleMenu(false)});
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.hasAttribute('data-open')) { toggleMenu(false); menu.focus(); }
   });
-  $('.result-count').textContent = `SHOWING ${String(shown).padStart(2, '0')} / ${cards.length}`;
-  more.hidden = category !== 'all';
-  more.style.display = category === 'all' ? '' : 'none';
-  more.innerHTML = expanded ? '收起项目 <span>↑</span>' : `展开全部 ${cards.length} 个项目 <span>↓</span>`;
-  more.setAttribute('aria-expanded', String(expanded));
-}
-$$('[data-filter]').forEach(button => button.addEventListener('click', () => {
-  category = button.dataset.filter;
-  $$('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  updateProjects();
-}));
-more.addEventListener('click', () => {
-  expanded = !expanded; updateProjects();
-  if (!expanded) $('#work').scrollIntoView({behavior: reducedMotion.matches ? 'instant' : 'smooth'});
-});
-updateProjects();
-
-
-// A locally rendered, dependency-free trefoil surface. Never captures pointer data.
-const canvas = $('#sculpture');
-const ctx = canvas.getContext('2d');
-if (ctx) {
-  let width = 600, height = 650, rotation = .4, pointerX = 0, pointerY = 0;
-  let frame, last = 0, visible = true;
-  const points = [], rings = 144, sides = 28;
-  const center = t => [(2 + .55 * Math.cos(3*t))*Math.cos(2*t), (2 + .55 * Math.cos(3*t))*Math.sin(2*t), .85*Math.sin(3*t)];
-  for (let i = 0; i < rings; i++) {
-    const t = i / rings * Math.PI * 2, p = center(t), next = center(t + .001);
-    let tangent = next.map((v,k) => v-p[k]);
-    const len = Math.hypot(...tangent); tangent = tangent.map(v=>v/len);
-    let normal = [-tangent[1], tangent[0], 0]; const nl = Math.hypot(...normal); normal = normal.map(v=>v/nl);
-    const binormal = [tangent[1]*normal[2]-tangent[2]*normal[1], tangent[2]*normal[0]-tangent[0]*normal[2], tangent[0]*normal[1]-tangent[1]*normal[0]];
-    const ring = [];
-    for (let j = 0; j <= sides; j++) {
-      const a = j/sides * Math.PI * 2;
-      ring.push(p.map((v,k) => v + .49 * (normal[k]*Math.cos(a)+binormal[k]*Math.sin(a))));
+  matchMedia('(min-width:761px)').addEventListener('change', () => toggleMenu(false));
+  const anchors = all('#nav a[href^="#"]');
+  let scheduled = false;
+  function highlight() {
+    scheduled = false;
+    let at = '#work';
+    if (one('#projects').getBoundingClientRect().top < innerHeight * .38) at = '#projects';
+    if (one('#about').getBoundingClientRect().top < innerHeight * .48 ||
+      innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = '#about';
+    for (const a of anchors) {
+      if (a.hash === at) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
     }
-    points.push(ring);
   }
-  const motionButton = document.createElement('button');
-  motionButton.className = 'motion-toggle'; motionButton.type = 'button';
-  motionButton.textContent = reducedMotion.matches ? '播放动效 ▷' : '暂停动效 Ⅱ';
-  motionButton.setAttribute('aria-label','暂停或播放生成式图形动画');
-  canvas.parentElement.append(motionButton);
-  let paused = reducedMotion.matches;
-  motionButton.setAttribute('aria-pressed', String(paused));
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect(); width = rect.width; height = rect.height;
-    const dpr = Math.min(devicePixelRatio || 1, 1.8);
-    canvas.width = width*dpr; canvas.height = height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw();
-  };
-  function project(point) {
-    let [x,y,z] = point;
-    const ax = .75 + pointerY*.15, ay = rotation + pointerX*.15;
-    const y1 = y*Math.cos(ax)-z*Math.sin(ax), z1 = y*Math.sin(ax)+z*Math.cos(ax);
-    const x1 = x*Math.cos(ay)+z1*Math.sin(ay), z2 = -x*Math.sin(ay)+z1*Math.cos(ay);
-    const az = -.35, x2 = x1*Math.cos(az)-y1*Math.sin(az), y2 = x1*Math.sin(az)+y1*Math.cos(az);
-    const scale = Math.min(width*.143, height*.16), perspective = 9/(9-z2);
-    return [width*.53+x2*scale*perspective, height*.48+y2*scale*perspective, z2];
+  function checkPosition() {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(highlight); }
   }
-  function draw() {
-    ctx.clearRect(0,0,width,height);
-    const glow = ctx.createRadialGradient(width*.54,height*.5,0,width*.54,height*.5,width*.43);
-    glow.addColorStop(0,'rgba(143,179,108,.085)'); glow.addColorStop(.6,'rgba(73,99,52,.025)');glow.addColorStop(1,'rgba(11,13,12,0)');
-    ctx.fillStyle = glow;ctx.fillRect(0,0,width,height);
-    const projected = points.map(r=>r.map(project));
-    const ordered = projected.map((r,i)=>({r,i,z:r.reduce((s,p)=>s+p[2],0)/r.length})).sort((a,b)=>a.z-b.z);
-    for (const {r,i,z} of ordered) {
-      const depth = (z+3.5)/7, light = .22+.7*depth;
-      ctx.strokeStyle = `rgba(${Math.round(170+70*depth)},${Math.round(183+58*depth)},${Math.round(158+74*depth)},${light*.8})`;
-      ctx.lineWidth = .65 + depth*.22;
-      ctx.beginPath();r.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
-      const next = projected[(i+1)%rings];
-      ctx.strokeStyle = `rgba(193,222,163,${.035+depth*.15})`;ctx.lineWidth=.5;
-      ctx.beginPath();for(let j=0;j<sides;j+=2){ctx.moveTo(r[j][0],r[j][1]);ctx.lineTo(next[j][0],next[j][1]);}ctx.stroke();
+  addEventListener('scroll', checkPosition, {passive:true});
+  addEventListener('resize', checkPosition);
+  const slides = all('.slide'), thumbs = all('.thumbs button');
+  const work = one('#work');
+  let current = 0;
+  function show(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.inert = current !== i;
+      s.setAttribute('aria-hidden', String(s.inert));
+      s.toggleAttribute('data-current', !s.inert);
+      thumbs[i].setAttribute('aria-pressed', String(!s.inert));
+    });
+    one('#current').textContent = String(current+1).padStart(2, '0');
+    one('.track i').style.width = (current+1) * 100 / slides.length + '%';
+    one('#announcement').textContent = slides[current].getAttribute('aria-label');
+  }
+  thumbs.forEach((b,i) => b.addEventListener('click', () => show(i)));
+  all('[data-step]').forEach(b => b.addEventListener('click', () => show(current + Number(b.dataset.step))));
+  work.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    show(current + (e.key === 'ArrowRight' ? 1 : -1));
+    if (e.target.closest('.slide')) slides[current].querySelector('a').focus({preventScroll:true});
+    if (e.target.closest('.thumbs')) thumbs[current].focus({preventScroll:true});
+  });
+  let swipe;
+  work.addEventListener('touchstart', e => {
+    swipe = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  work.addEventListener('touchend', e => {
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe.clientX;
+    const dy = e.changedTouches[0].clientY - swipe.clientY;
+    if (Math.abs(dx) > 52 && Math.abs(dx) > 1.6 * Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+    swipe = null;
+  }, {passive:true});
+
+  // Shareable views work with direct links, refresh and the browser Back button.
+  const filters = all('[data-filter]'), layouts = all('[data-layout]'), cards = all('.project');
+  const params = new URLSearchParams(location.search);
+  let filter = filters.some(b => b.dataset.filter === params.get('type')) ? params.get('type') : 'all';
+  let layout = params.get('view') === 'list' ? 'list' : 'grid';
+  function update(write = true) {
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = filter !== 'all' && filter !== card.dataset.kind;
+      if (!card.hidden) count++;
     }
-    const p = projected[33][7];ctx.fillStyle='#d7ffa6';ctx.beginPath();ctx.arc(p[0],p[1],2,0,Math.PI*2);ctx.fill();
+    for (const b of filters) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+    for (const b of layouts) b.setAttribute('aria-pressed', String(b.dataset.layout === layout));
+    one('#catalog').className = layout;
+    one('#results').textContent = '共 ' + count + ' 个项目';
+    one('#reset').hidden = filter === 'all';
+    if (write) {
+      const url = new URL(location.href);
+      if (filter === 'all') url.searchParams.delete('type'); else url.searchParams.set('type',filter);
+      if (layout === 'grid') url.searchParams.delete('view'); else url.searchParams.set('view',layout);
+      url.hash = 'projects';
+      history.replaceState(null,'',url);
+      one('#projects').scrollIntoView({block:'start',behavior:'instant'});
+    }
+    checkPosition();
   }
-  function tick(now) {
-    if (!paused && visible && !document.hidden) { if (now-last>32) { rotation+=.0035;draw();last=now; } frame=requestAnimationFrame(tick); }
-  }
-  function schedule() { cancelAnimationFrame(frame);if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick); }
-  motionButton.addEventListener('click',()=>{paused=!paused;motionButton.textContent=paused?'播放动效 ▷':'暂停动效 Ⅱ';motionButton.setAttribute('aria-pressed',String(paused));schedule();});
-  canvas.parentElement.addEventListener('pointermove',e=>{const b=canvas.getBoundingClientRect();pointerX=(e.clientX-b.left)/b.width-.5;pointerY=(e.clientY-b.top)/b.height-.5;});
-  canvas.parentElement.addEventListener('pointerleave',()=>{pointerX=pointerY=0;});
-  reducedMotion.addEventListener('change',e=>{paused=e.matches;motionButton.textContent=paused?'播放动效 ▷':'暂停动效 Ⅱ';motionButton.setAttribute('aria-pressed',String(paused));schedule();});
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule();}).observe(canvas);
-  document.addEventListener('visibilitychange',schedule);
-  resize();schedule();
-}
+  filters.forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; update(); }));
+  layouts.forEach(b => b.addEventListener('click', () => { layout = b.dataset.layout; update(); }));
+  one('#reset').addEventListener('click', () => { filter = 'all'; update(); filters[0].focus({preventScroll:true}); });
+  if (location.hash === '#lab') { filter = 'visual'; update(); } else update(false);
+  all('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const value = b.dataset.copy;
+    const status = one('.copy-status');
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = (value.includes('@') ? '邮箱地址' : '微信号') + '已复制';
+    } catch {
+      const selection = getSelection(), range = document.createRange();
+      range.selectNodeContents(b.previousElementSibling);
+      selection.removeAllRanges(); selection.addRange(range);
+      status.textContent = '已选中，请手动复制';
+    }
+  }));
+})();
